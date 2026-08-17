@@ -109,3 +109,13 @@
 .send-form .button {
   margin-top: 12px;
 }
+
+.card a {
+  display: inline-block;
+  margin: 8px 0;
+  color: var(--accent);
+}
+
+.card .button {
+  margin-top: 8px;
+}

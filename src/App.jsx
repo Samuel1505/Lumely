@@ -4,6 +4,7 @@ import { usePayment } from './hooks/usePayment'
 import { WalletConnect } from './components/WalletConnect'
 import { BalanceDisplay } from './components/BalanceDisplay'
 import { SendPaymentForm } from './components/SendPaymentForm'
+import { TransactionResult } from './components/TransactionResult'
 import './app.css'
 
 function App() {
@@ -30,6 +31,11 @@ function App() {
             balance={balanceState.balance}
             pending={payment.pending}
             onSend={handleSend}
+          />
+          <TransactionResult
+            result={payment.result}
+            error={payment.error}
+            onDismiss={payment.reset}
           />
         </>
       )}
