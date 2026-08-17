@@ -13,3 +13,8 @@ soroban-sdk = { workspace = true }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
+# Only used in tests, to register the real Rewards contract in a test Env.
+# The production build never links rewards' own contract impl (see the
+# RewardsClient interface declared in lib.rs) so the two contracts' exported
+# WASM symbols never collide when payment-tracker is built for deployment.
+rewards = { path = "../rewards" }

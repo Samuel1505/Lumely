@@ -6,7 +6,21 @@ use soroban_sdk::{
 };
 
 const TOKEN: Symbol = symbol_short!("TOKEN");
+const ADMIN: Symbol = symbol_short!("ADMIN");
+const REWARDS: Symbol = symbol_short!("REWARDS");
 const NEXT_ID: Symbol = symbol_short!("NEXT_ID");
+
+/// The rewards contract's public interface, declared here rather than
+/// depending on the `rewards` crate directly. This generates a typed
+/// `RewardsClient` for cross-contract calls (the same pattern
+/// `soroban_sdk::token::Client` uses) without linking the rewards
+/// contract's own implementation into this one's WASM — two `#[contract]`
+/// impls can't share a build target, since each exports WASM functions
+/// under its method names and those would collide.
+#[soroban_sdk::contractclient(name = "RewardsClient")]
+pub trait RewardsInterface {
+    fn award_points(env: Env, user: Address, amount: i128) -> i128;
+}
 
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -69,14 +83,30 @@ pub struct PaymentTracker;
 
 #[contractimpl]
 impl PaymentTracker {
-    /// One-time setup: records which token (the native XLM Stellar Asset
-    /// Contract on this network) payments are made in.
-    pub fn initialize(env: Env, token: Address) -> Result<(), Error> {
+    /// One-time setup: records the contract admin and which token (the
+    /// native XLM Stellar Asset Contract on this network) payments are made
+    /// in.
+    pub fn initialize(env: Env, admin: Address, token: Address) -> Result<(), Error> {
         if env.storage().instance().has(&TOKEN) {
             return Err(Error::AlreadyInitialized);
         }
+        env.storage().instance().set(&ADMIN, &admin);
         env.storage().instance().set(&TOKEN, &token);
         env.storage().instance().set(&NEXT_ID, &0u64);
+        Ok(())
+    }
+
+    /// Wires up the rewards contract that earns loyalty points for senders.
+    /// Admin-only; can be called again to point at a different deployment.
+    pub fn set_rewards_contract(env: Env, rewards: Address) -> Result<(), Error> {
+        let admin: Address = env
+            .storage()
+            .instance()
+            .get(&ADMIN)
+            .ok_or(Error::NotInitialized)?;
+        admin.require_auth();
+
+        env.storage().instance().set(&REWARDS, &rewards);
         Ok(())
     }
 
@@ -122,7 +152,18 @@ impl PaymentTracker {
         Self::append_index(&env, &to, id);
         env.storage().instance().set(&NEXT_ID, &(id + 1));
 
-        PaymentEvent { from, to, id, amount }.publish(&env);
+        if let Some(rewards) = env.storage().instance().get::<_, Address>(&REWARDS) {
+            let rewards_client = RewardsClient::new(&env, &rewards);
+            rewards_client.award_points(&from, &amount);
+        }
+
+        PaymentEvent {
+            from,
+            to,
+            id,
+            amount,
+        }
+        .publish(&env);
 
         Ok(id)
     }
