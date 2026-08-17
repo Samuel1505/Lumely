@@ -1,5 +1,6 @@
 import { useWallet } from './hooks/useWallet'
 import { useBalance } from './hooks/useBalance'
+import { usePayment } from './hooks/usePayment'
 import { WalletConnect } from './components/WalletConnect'
 import { BalanceDisplay } from './components/BalanceDisplay'
 import { SendPaymentForm } from './components/SendPaymentForm'
@@ -8,10 +9,13 @@ import './app.css'
 function App() {
   const wallet = useWallet()
   const balanceState = useBalance(wallet.publicKey)
+  const payment = usePayment(wallet.publicKey)
 
-  const handleSend = ({ destination, amount }) => {
-    // Wired up to a real transaction in the next step.
-    console.log('send', destination, amount)
+  const handleSend = async ({ destination, amount }) => {
+    const response = await payment.send({ destination, amount })
+    if (response) {
+      balanceState.refresh()
+    }
   }
 
   return (
@@ -24,7 +28,7 @@ function App() {
           <SendPaymentForm
             ownPublicKey={wallet.publicKey}
             balance={balanceState.balance}
-            pending={false}
+            pending={payment.pending}
             onSend={handleSend}
           />
         </>
