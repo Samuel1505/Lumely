@@ -1,6 +1,9 @@
 # Rust's output directory
 target
 
+# Snapshots regenerated on every `cargo test` run
+test_snapshots
+
 # Local settings
 .soroban
 .stellar
