@@ -1,0 +1,42 @@
+function shortenKey(key) {
+  return `${key.slice(0, 4)}...${key.slice(-4)}`
+}
+
+export function WalletConnect({ wallet }) {
+  const { publicKey, isInstalled, error, connecting, connect } = wallet
+
+  if (isInstalled === false) {
+    return (
+      <div className="wallet-connect">
+        <p className="hint">Freighter wallet extension is not installed.</p>
+        <a
+          className="button"
+          href="https://www.freighter.app/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Install Freighter
+        </a>
+      </div>
+    )
+  }
+
+  if (publicKey) {
+    return (
+      <div className="wallet-connect connected">
+        <span className="pubkey" title={publicKey}>
+          {shortenKey(publicKey)}
+        </span>
+      </div>
+    )
+  }
+
+  return (
+    <div className="wallet-connect">
+      <button type="button" className="button" onClick={connect} disabled={connecting}>
+        {connecting ? 'Connecting…' : 'Connect Wallet'}
+      </button>
+      {error && <p className="error">{error}</p>}
+    </div>
+  )
+}
