@@ -48,8 +48,14 @@ jobs:
       - name: Install Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
+
+      # @stellar/stellar-sdk, jsdom, and other deps require Node >=22, and
+      # the lockfile was generated with a newer npm than Node 22 bundles;
+      # `npm ci` validates the lockfile strictly, so keep npm current too.
+      - name: Update npm
+        run: npm install -g npm@latest
 
       - name: Install dependencies
         run: npm ci
