@@ -1,69 +1,48 @@
 import { useCallback, useEffect, useState } from 'react'
-import {
-  isConnected as freighterIsConnected,
-  requestAccess,
-  WatchWalletChanges,
-} from '@stellar/freighter-api'
+import { StellarWalletsKit, KitEventType, parseError } from '../lib/walletKit'
 import { NETWORK_PASSPHRASE } from '../lib/stellar'
 
 export function useWallet() {
   const [publicKey, setPublicKey] = useState(null)
-  const [isInstalled, setIsInstalled] = useState(null) // null = unknown yet
   const [wrongNetwork, setWrongNetwork] = useState(false)
   const [error, setError] = useState(null)
   const [connecting, setConnecting] = useState(false)
 
   useEffect(() => {
-    let cancelled = false
-    freighterIsConnected().then((res) => {
-      if (cancelled) return
-      setIsInstalled(!res.error && res.isConnected)
+    const unsubscribe = StellarWalletsKit.on(KitEventType.STATE_UPDATED, (event) => {
+      const { address, networkPassphrase } = event.payload
+      setPublicKey(address || null)
+      setWrongNetwork(Boolean(address) && networkPassphrase !== NETWORK_PASSPHRASE)
     })
-    return () => {
-      cancelled = true
-    }
+    return unsubscribe
   }, [])
-
-  // Watch for the user switching accounts, switching networks, or
-  // disconnecting Freighter directly (not via our own Disconnect button).
-  useEffect(() => {
-    if (!publicKey) return undefined
-
-    const watcher = new WatchWalletChanges(2000)
-    watcher.watch(({ address, networkPassphrase, error: watchError }) => {
-      if (watchError || !address) {
-        setPublicKey(null)
-        return
-      }
-      setPublicKey(address)
-      setWrongNetwork(networkPassphrase !== NETWORK_PASSPHRASE)
-    })
-
-    return () => watcher.stop()
-  }, [publicKey])
 
   const connect = useCallback(async () => {
     setError(null)
     setConnecting(true)
     try {
-      const access = await requestAccess()
-      if (access.error) {
-        setError(access.error.message || 'Failed to connect wallet.')
-        return
-      }
-      setPublicKey(access.address)
+      await StellarWalletsKit.authModal()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to connect wallet.')
+      const parsed = parseError(err)
+      // The user closing the wallet-selection modal without picking anything
+      // is not a real error worth surfacing.
+      if (parsed.code !== -1) {
+        setError(parsed.message || 'Failed to connect wallet.')
+      }
     } finally {
       setConnecting(false)
     }
   }, [])
 
-  const disconnect = useCallback(() => {
-    setPublicKey(null)
-    setWrongNetwork(false)
+  const disconnect = useCallback(async () => {
+    await StellarWalletsKit.disconnect()
     setError(null)
   }, [])
 
-  return { publicKey, isInstalled, wrongNetwork, error, connecting, connect, disconnect }
+  const signTransaction = useCallback(
+    (xdr) => StellarWalletsKit.signTransaction(xdr, { networkPassphrase: NETWORK_PASSPHRASE, address: publicKey }),
+    [publicKey],
+  )
+
+  return { publicKey, wrongNetwork, error, connecting, connect, disconnect, signTransaction }
 }
