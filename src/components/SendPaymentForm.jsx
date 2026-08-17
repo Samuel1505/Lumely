@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { StrKey } from '@stellar/stellar-sdk'
 
+const MAX_MEMO_LENGTH = 64
+
 function validate(destination, amount, balance, ownPublicKey) {
   if (!StrKey.isValidEd25519PublicKey(destination)) {
     return 'Enter a valid Stellar public key (starts with G).'
@@ -21,6 +23,7 @@ function validate(destination, amount, balance, ownPublicKey) {
 export function SendPaymentForm({ ownPublicKey, balance, pending, onSend }) {
   const [destination, setDestination] = useState('')
   const [amount, setAmount] = useState('')
+  const [memo, setMemo] = useState('')
   const [formError, setFormError] = useState(null)
 
   const handleSubmit = (event) => {
@@ -31,7 +34,7 @@ export function SendPaymentForm({ ownPublicKey, balance, pending, onSend }) {
       return
     }
     setFormError(null)
-    onSend({ destination: destination.trim(), amount })
+    onSend({ destination: destination.trim(), amount, memo: memo.trim() })
   }
 
   return (
@@ -55,6 +58,16 @@ export function SendPaymentForm({ ownPublicKey, balance, pending, onSend }) {
         placeholder="0.00"
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
+        disabled={pending}
+      />
+      <label htmlFor="memo">Memo (optional)</label>
+      <input
+        id="memo"
+        type="text"
+        placeholder="What's this for?"
+        maxLength={MAX_MEMO_LENGTH}
+        value={memo}
+        onChange={(e) => setMemo(e.target.value)}
         disabled={pending}
       />
       {formError && <p className="error">{formError}</p>}
