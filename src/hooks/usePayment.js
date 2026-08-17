@@ -1,10 +1,16 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { sendPayment } from '../lib/stellar'
 
 export function usePayment(sourcePublicKey) {
   const [pending, setPending] = useState(false)
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
+
+  // Clear feedback from a previous account when the wallet disconnects or switches.
+  useEffect(() => {
+    setResult(null)
+    setError(null)
+  }, [sourcePublicKey])
 
   const send = useCallback(
     async ({ destination, amount }) => {

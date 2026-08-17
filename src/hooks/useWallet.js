@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
-import { isConnected as freighterIsConnected, requestAccess } from '@stellar/freighter-api'
+import {
+  isConnected as freighterIsConnected,
+  requestAccess,
+  WatchWalletChanges,
+} from '@stellar/freighter-api'
+import { NETWORK_PASSPHRASE } from '../lib/stellar'
 
 export function useWallet() {
   const [publicKey, setPublicKey] = useState(null)
   const [isInstalled, setIsInstalled] = useState(null) // null = unknown yet
+  const [wrongNetwork, setWrongNetwork] = useState(false)
   const [error, setError] = useState(null)
   const [connecting, setConnecting] = useState(false)
 
@@ -17,6 +23,24 @@ export function useWallet() {
       cancelled = true
     }
   }, [])
+
+  // Watch for the user switching accounts, switching networks, or
+  // disconnecting Freighter directly (not via our own Disconnect button).
+  useEffect(() => {
+    if (!publicKey) return undefined
+
+    const watcher = new WatchWalletChanges(2000)
+    watcher.watch(({ address, networkPassphrase, error: watchError }) => {
+      if (watchError || !address) {
+        setPublicKey(null)
+        return
+      }
+      setPublicKey(address)
+      setWrongNetwork(networkPassphrase !== NETWORK_PASSPHRASE)
+    })
+
+    return () => watcher.stop()
+  }, [publicKey])
 
   const connect = useCallback(async () => {
     setError(null)
@@ -37,8 +61,9 @@ export function useWallet() {
 
   const disconnect = useCallback(() => {
     setPublicKey(null)
+    setWrongNetwork(false)
     setError(null)
   }, [])
 
-  return { publicKey, isInstalled, error, connecting, connect, disconnect }
+  return { publicKey, isInstalled, wrongNetwork, error, connecting, connect, disconnect }
 }

@@ -30,7 +30,8 @@
   margin-bottom: 24px;
 }
 
-.wallet-connect.connected {
+.wallet-row {
+  display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;

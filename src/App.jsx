@@ -23,7 +23,7 @@ function App() {
     <>
       <h1>Simple Payment</h1>
       <WalletConnect wallet={wallet} />
-      {wallet.publicKey && (
+      {wallet.publicKey && !wallet.wrongNetwork && (
         <>
           <BalanceDisplay balanceState={balanceState} />
           <SendPaymentForm

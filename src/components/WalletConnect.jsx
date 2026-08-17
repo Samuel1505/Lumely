@@ -3,7 +3,7 @@ function shortenKey(key) {
 }
 
 export function WalletConnect({ wallet }) {
-  const { publicKey, isInstalled, error, connecting, connect, disconnect } = wallet
+  const { publicKey, isInstalled, wrongNetwork, error, connecting, connect, disconnect } = wallet
 
   if (isInstalled === false) {
     return (
@@ -23,13 +23,21 @@ export function WalletConnect({ wallet }) {
 
   if (publicKey) {
     return (
-      <div className="wallet-connect connected">
-        <span className="pubkey" title={publicKey}>
-          {shortenKey(publicKey)}
-        </span>
-        <button type="button" className="button secondary" onClick={disconnect}>
-          Disconnect
-        </button>
+      <div className="wallet-connect">
+        <div className="wallet-row">
+          <span className="pubkey" title={publicKey}>
+            {shortenKey(publicKey)}
+          </span>
+          <button type="button" className="button secondary" onClick={disconnect}>
+            Disconnect
+          </button>
+        </div>
+        {wrongNetwork && (
+          <p className="error">
+            Freighter is set to the wrong network. Switch to Testnet in the Freighter extension
+            settings.
+          </p>
+        )}
       </div>
     )
   }
