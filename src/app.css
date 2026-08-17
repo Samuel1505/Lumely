@@ -74,3 +74,10 @@
   padding: 16px;
   margin-bottom: 20px;
 }
+
+.balance-amount {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-h);
+  margin: 0 0 12px;
+}
