@@ -4,12 +4,14 @@ import { useBalance } from './hooks/useBalance'
 import { useContractPayment } from './hooks/useContractPayment'
 import { usePaymentHistory } from './hooks/usePaymentHistory'
 import { usePaymentEvents } from './hooks/usePaymentEvents'
+import { useRewardsPoints } from './hooks/useRewardsPoints'
 import { WalletConnect } from './components/WalletConnect'
 import { BalanceDisplay } from './components/BalanceDisplay'
 import { SendPaymentForm } from './components/SendPaymentForm'
 import { TransactionStatus } from './components/TransactionStatus'
 import { PaymentHistory } from './components/PaymentHistory'
 import { ActivityFeed } from './components/ActivityFeed'
+import { RewardsCard } from './components/RewardsCard'
 import './app.css'
 
 function App() {
@@ -18,6 +20,7 @@ function App() {
   const payment = useContractPayment(wallet.publicKey, wallet.signTransaction)
   const history = usePaymentHistory(wallet.publicKey)
   const events = usePaymentEvents()
+  const rewardsState = useRewardsPoints(wallet.publicKey)
   const [refundingId, setRefundingId] = useState(null)
 
   const handleSend = async ({ destination, amount, memo }) => {
@@ -25,6 +28,7 @@ function App() {
     if (response) {
       balanceState.refresh()
       history.refresh()
+      rewardsState.refresh()
     }
   }
 
@@ -49,6 +53,7 @@ function App() {
       {wallet.publicKey && !wallet.wrongNetwork && (
         <>
           <BalanceDisplay balanceState={balanceState} />
+          <RewardsCard rewardsState={rewardsState} />
           <SendPaymentForm
             ownPublicKey={wallet.publicKey}
             balance={balanceState.balance}

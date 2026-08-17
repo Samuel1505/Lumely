@@ -11,11 +11,10 @@ import {
 import { NETWORK_PASSPHRASE } from './stellar'
 
 export const CONTRACT_ID = 'CBTFTYVCNW7NAVBIK23K6J6PIOOTKMWFIIW6QJA3JBLXDQQGAFQKS3OI'
+export const REWARDS_CONTRACT_ID = 'CBTFTYVCNW7NAVBIK23K6J6PIOOTKMWFIIW6QJA3JBLXDQQGAFQKS3OI'
 export const SOROBAN_RPC_URL = 'https://soroban-testnet.stellar.org'
 
 export const rpcServer = new rpc.Server(SOROBAN_RPC_URL)
-
-const contract = new Contract(CONTRACT_ID)
 
 const CONTRACT_ERROR_MESSAGES = {
   1: 'Contract is already initialized.',
@@ -50,7 +49,8 @@ function simulationAccount() {
   return new Account(Keypair.random().publicKey(), '0')
 }
 
-export async function readContract(method, args = []) {
+export async function readContract(method, args = [], contractId = CONTRACT_ID) {
+  const contract = new Contract(contractId)
   const tx = new TransactionBuilder(simulationAccount(), {
     fee: BASE_FEE,
     networkPassphrase: NETWORK_PASSPHRASE,
@@ -66,7 +66,14 @@ export async function readContract(method, args = []) {
   return scValToNative(sim.result.retval)
 }
 
-export async function invokeContract({ sourcePublicKey, method, args, signTransaction }) {
+export async function invokeContract({
+  sourcePublicKey,
+  method,
+  args,
+  signTransaction,
+  contractId = CONTRACT_ID,
+}) {
+  const contract = new Contract(contractId)
   const account = await rpcServer.getAccount(sourcePublicKey)
   const tx = new TransactionBuilder(account, {
     fee: BASE_FEE,
