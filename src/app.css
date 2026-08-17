@@ -44,6 +44,7 @@
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 6px;
+  overflow-wrap: anywhere;
 }
 
 .hint {
@@ -204,6 +205,7 @@
 
 .activity-parties {
   font-family: var(--mono);
+  overflow-wrap: anywhere;
 }
 
 .tx-status {

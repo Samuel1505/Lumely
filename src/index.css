@@ -51,6 +51,16 @@ body {
   box-sizing: border-box;
 }
 
+@media (max-width: 380px) {
+  #root {
+    padding: 20px 14px 48px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+}
+
 h1,
 h2 {
   font-weight: 600;
