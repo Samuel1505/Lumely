@@ -1,12 +1,16 @@
-# Simple Payment dApp
+# Lumenly
 
-A minimal Stellar payment dApp: connect a Freighter wallet, view your testnet XLM balance, and send a payment — signed in Freighter and submitted to Horizon.
+A Stellar payment dApp. Connect any of several wallets, check your testnet XLM
+balance, and send payments through a deployed Soroban contract that keeps a
+receipt for every payment (status, memo, refund) and streams a live activity
+feed from on-chain events.
 
 ## Stack
 
 - React + Vite
-- [`@stellar/freighter-api`](https://www.npmjs.com/package/@stellar/freighter-api) for wallet connection and signing
-- [`@stellar/stellar-sdk`](https://www.npmjs.com/package/@stellar/stellar-sdk) for Horizon queries and transaction building
+- [`@creit.tech/stellar-wallets-kit`](https://stellarwalletskit.dev/) for multi-wallet connect (Freighter, xBull, Albedo, Rabet, LOBSTR, Hana) and signing
+- [`@stellar/stellar-sdk`](https://www.npmjs.com/package/@stellar/stellar-sdk) for Horizon/Soroban RPC queries and transaction building
+- A [Soroban](https://developers.stellar.org/docs/build/smart-contracts) contract (Rust, in `contracts/`) deployed to testnet
 
 ## Setup
 
@@ -16,9 +20,9 @@ A minimal Stellar payment dApp: connect a Freighter wallet, view your testnet XL
    npm install
    ```
 
-2. Install the [Freighter browser extension](https://www.freighter.app/), switch it to **Testnet** in its network settings, and create/import an account.
+2. Install a Stellar wallet extension — [Freighter](https://www.freighter.app/), [xBull](https://xbull.app/), [Albedo](https://albedo.link/), [Rabet](https://rabet.io/), or [LOBSTR](https://lobstr.co/) all work — switch it to **Testnet**, and create/import an account.
 
-3. Fund the account with testnet XLM via [Friendbot](https://friendbot.stellar.org?addr=YOUR_ADDRESS) or the Friendbot button in Freighter.
+3. Fund the account with testnet XLM via [Friendbot](https://friendbot.stellar.org?addr=YOUR_ADDRESS) or your wallet's built-in Friendbot button.
 
 4. Run the dev server:
 
@@ -28,14 +32,37 @@ A minimal Stellar payment dApp: connect a Freighter wallet, view your testnet XL
 
 5. Open the app (default `http://localhost:5173`) and click **Connect Wallet**.
 
+The payment-tracker contract is already deployed and initialized on testnet
+(see below), so no contract setup is needed to use the app. To rebuild or
+redeploy it yourself, see [`contracts/README.md`](contracts/README.md).
+
 ## Usage
 
-- **Connect Wallet** to link your Freighter account.
-- Your XLM balance loads automatically; use **Refresh** to re-check it.
-- Fill in a destination address and amount, then **Send**. The transaction is built client-side, signed in Freighter, and submitted to Horizon testnet.
-- On success you'll get a link to the transaction on [Stellar Expert](https://stellar.expert/explorer/testnet); on failure you'll get a readable error message.
+- **Connect Wallet** opens a wallet-selection modal; pick any supported wallet (wallets that aren't installed show an install link instead of failing silently).
+- Your XLM balance loads automatically from Horizon; use **Refresh** to re-check it.
+- Fill in a destination address, amount, and an optional memo, then **Send**. This calls the payment-tracker contract's `send_payment`, which transfers the XLM itself and stores a receipt — signed in your wallet and submitted via Soroban RPC.
+- **Transaction status** is shown live: pending while the network confirms it, then success (with a Stellar Expert link) or a readable failure reason.
+- **Your Payments** lists every payment you've sent or received, each with a status badge. If you received a payment that hasn't been refunded yet, you can send it back to the sender with **Refund**.
+- **Live Activity** streams every `send_payment`/`refund_payment` call on the contract, from anyone, by polling contract events — independent of which wallet is connected.
+
+## Error handling
+
+Three error types are explicitly handled, matching the Level 2 brief:
+
+- **Wallet not found** — the wallet-selection modal shows an "Install" link for any wallet that isn't detected, instead of letting the connect attempt fail confusingly.
+- **Rejected** — if the user closes the wallet-selection modal or declines a signing request, the app shows nothing alarming for a plain close, and a readable error banner for an actual rejection.
+- **Insufficient balance** — the contract's token transfer fails simulation with `Error(Contract, #10)`; `describeContractError` turns that into "Insufficient balance to complete this payment."
+
+## Testnet deployment
+
+- Contract address: [`CBTFTYVCNW7NAVBIK23K6J6PIOOTKMWFIIW6QJA3JBLXDQQGAFQKS3OI`](https://stellar.expert/explorer/testnet/contract/CBTFTYVCNW7NAVBIK23K6J6PIOOTKMWFIIW6QJA3JBLXDQQGAFQKS3OI)
+- Example contract call (`send_payment`): [view on Stellar Expert](https://stellar.expert/explorer/testnet/tx/3168fd0aaa2af63db5f2e66e77d7cf77227dababa795ee2dc69fa1fb07c9794f)
 
 ## Screenshots
+
+**Wallet options available**
+
+![Wallet-selection modal listing Freighter, xBull, Albedo, Rabet, and LOBSTR](screenshots/wallet-options.png)
 
 **Wallet connected & balance displayed**
 
@@ -48,5 +75,3 @@ A minimal Stellar payment dApp: connect a Freighter wallet, view your testnet XL
 **Successful testnet transaction & result shown to the user**
 
 ![Successful payment with confirmation and Stellar Expert link](screenshots/transaction-success.png)
-
-Example transaction from the run above: [view on Stellar Expert](https://stellar.expert/explorer/testnet/tx/2eee1976222f4068ecc236b1273166289c44ca117f3bd58ddad844eb6e375b88)
