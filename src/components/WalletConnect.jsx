@@ -3,7 +3,7 @@ function shortenKey(key) {
 }
 
 export function WalletConnect({ wallet }) {
-  const { publicKey, isInstalled, error, connecting, connect } = wallet
+  const { publicKey, isInstalled, error, connecting, connect, disconnect } = wallet
 
   if (isInstalled === false) {
     return (
@@ -27,6 +27,9 @@ export function WalletConnect({ wallet }) {
         <span className="pubkey" title={publicKey}>
           {shortenKey(publicKey)}
         </span>
+        <button type="button" className="button secondary" onClick={disconnect}>
+          Disconnect
+        </button>
       </div>
     )
   }

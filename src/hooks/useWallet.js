@@ -35,5 +35,10 @@ export function useWallet() {
     }
   }, [])
 
-  return { publicKey, isInstalled, error, connecting, connect }
+  const disconnect = useCallback(() => {
+    setPublicKey(null)
+    setError(null)
+  }, [])
+
+  return { publicKey, isInstalled, error, connecting, connect, disconnect }
 }
