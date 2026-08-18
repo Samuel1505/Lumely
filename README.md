@@ -12,7 +12,7 @@ live activity feed from on-chain events.
 
 ```
 React frontend (wallet connect, forms, live feed)
-        │  Soroban RPC (simulate / sign / submit)
+        │  Soroban RPC (simulate/sign/submit)
         ▼
 payment-tracker contract  ──inter-contract call──▶  rewards contract
         │  token::Client.transfer                       (loyalty points
@@ -22,7 +22,7 @@ payment-tracker contract  ──inter-contract call──▶  rewards contract
 
 `payment-tracker` is the only contract the frontend talks to directly for
 payments; it calls `rewards.award_points` itself after recording a receipt,
-so the frontend just reads the resulting points balance from `rewards`
+so the frontend just reads the resulting points balance from `rewards.`
 separately. See [`contracts/README.md`](contracts/README.md) for the full
 interface and the auth mechanism that keeps `award_points` restricted to
 `payment-tracker`.
