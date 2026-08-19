@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/Samuel1505/Lumely/actions/workflows/ci.yml/badge.svg)](https://github.com/Samuel1505/Lumely/actions/workflows/ci.yml)
 
+**Live demo:** [lumely-puce.vercel.app](https://lumely-puce.vercel.app/)
+
 A Stellar payment dApp. Connect any of several wallets, check your testnet XLM
 balance, and send payments through a deployed Soroban contract that keeps a
 receipt for every payment (status, memo, refund), awards the sender loyalty
@@ -121,7 +123,7 @@ Three error types are explicitly handled, matching the Level 2 brief:
 - [x] Public GitHub repository
 - [x] README with complete documentation
 - [x] 10+ meaningful commits
-- [ ] Live demo link (Vercel, Netlify, or similar)
+- [x] Live demo link (Vercel, Netlify, or similar) — https://lumely-puce.vercel.app/
 - [x] Contract deployment address (two contracts, above)
 - [x] Transaction hash for contract interaction (above, shows the inter-contract call)
 - [ ] Screenshot: mobile responsive UI
