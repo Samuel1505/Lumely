@@ -126,6 +126,10 @@ Three error types are explicitly handled, matching the Level 2 brief:
 
 ![Mobile viewport showing the Connect Wallet button and the live activity feed](screenshots/mobile-disconnected.png)
 
+**CI pipeline running, with the frontend test report**
+
+![GitHub Actions run showing Contracts (Rust) and Frontend (React) both green, and a Vitest report summarizing 17/17 passing tests](screenshots/ci-pipeline.png)
+
 ## Level 3 submission checklist
 
 - [x] Public GitHub repository
@@ -135,6 +139,6 @@ Three error types are explicitly handled, matching the Level 2 brief:
 - [x] Contract deployment address (two contracts, above)
 - [x] Transaction hash for contract interaction (above, shows the inter-contract call)
 - [x] Screenshot: mobile responsive UI (above)
-- [ ] Screenshot: CI/CD pipeline running
+- [x] Screenshot: CI/CD pipeline running (above)
 - [x] Test output: 3+ passing tests (12 contract tests, 17 frontend tests)
 - [ ] Demo video link (1–2 minutes)
