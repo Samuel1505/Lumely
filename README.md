@@ -118,6 +118,14 @@ Three error types are explicitly handled, matching the Level 2 brief:
 
 ![Successful payment with confirmation and Stellar Expert link](screenshots/transaction-success.png)
 
+**Mobile — wallet connected, balance, rewards, and send form**
+
+![Mobile viewport showing connected wallet, XLM balance, rewards points, and the start of the send payment form](screenshots/mobile-connected.png)
+
+**Mobile — disconnected state and live activity feed**
+
+![Mobile viewport showing the Connect Wallet button and the live activity feed](screenshots/mobile-disconnected.png)
+
 ## Level 3 submission checklist
 
 - [x] Public GitHub repository
@@ -126,7 +134,7 @@ Three error types are explicitly handled, matching the Level 2 brief:
 - [x] Live demo link (Vercel, Netlify, or similar) — https://lumely-puce.vercel.app/
 - [x] Contract deployment address (two contracts, above)
 - [x] Transaction hash for contract interaction (above, shows the inter-contract call)
-- [ ] Screenshot: mobile responsive UI
+- [x] Screenshot: mobile responsive UI (above)
 - [ ] Screenshot: CI/CD pipeline running
 - [x] Test output: 3+ passing tests (12 contract tests, 17 frontend tests)
 - [ ] Demo video link (1–2 minutes)
